@@ -46,6 +46,9 @@ export const LanguageSwitch: FC<Props> = ({ tone = 'dark' }) => {
           <Link
             key={code}
             href={getPathname({ locale: code, href: pathname })}
+            // On /en/*, Next mistakes the unprefixed `/grants` for `/[locale]` and
+            // prefetches it in an endless loop.
+            prefetch={false}
             lang={code}
             aria-current={isCurrent ? 'true' : undefined}
             className={clsx(
