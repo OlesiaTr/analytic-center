@@ -11,6 +11,17 @@ const nextConfig = {
   },
   // A root layout under [locale] plus the Studio's: unmatched URLs need this.
   experimental: { globalNotFound: true },
+  // The static site (before PER-9) served pages as /conferences.html; info
+  // letters already sent out still link there.
+  redirects: async () => [
+    { source: '/index.html', destination: '/', permanent: true },
+    {
+      source:
+        '/:page(about-center|conferences|monographs|library|grants|useful-info|journals|contacts).html',
+      destination: '/:page',
+      permanent: true,
+    },
+  ],
 };
 
 export default withNextIntl(nextConfig);
