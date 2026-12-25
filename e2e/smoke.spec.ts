@@ -196,6 +196,15 @@ test('each locale sets html lang and keeps its links', async ({ page }) => {
   }
 });
 
+test('old .html addresses redirect to the pages', async ({ request }) => {
+  for (const route of ROUTES) {
+    const old = route === '/' ? '/index.html' : `${route}.html`;
+    const response = await request.get(old, { maxRedirects: 0 });
+    expect(response.status(), old).toBe(308);
+    expect(response.headers().location, old).toBe(route);
+  }
+});
+
 test('the default locale has no /uk prefix', async ({ page }) => {
   await page.goto('/uk/grants');
   await expect(page).toHaveURL('/grants');
