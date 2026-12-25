@@ -32,6 +32,25 @@ for (const route of [...ROUTES, ...EN_ROUTES]) {
       expect(scrollWidth, `at ${width}px`).toBeLessThanOrEqual(clientWidth);
     }
   });
+
+  test(`${route} does not repeat a prefetch`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'header links are desktop-only');
+
+    const counts = new Map<string, number>();
+    page.on('request', request => {
+      const segment = request.headers()['next-router-segment-prefetch'];
+      if (!segment) return;
+      const key = `${new URL(request.url()).pathname} ${segment}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    });
+
+    await page.goto(route);
+    // A loop never goes idle, so watch for a fixed time instead.
+    await page.waitForTimeout(1000);
+
+    expect(counts.size).toBeGreaterThan(0);
+    expect([...counts].filter(([, count]) => count > 3)).toEqual([]);
+  });
 }
 
 test('internal navigation does not reload the page', async ({ page }, info) => {
